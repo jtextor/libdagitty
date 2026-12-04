@@ -9,6 +9,15 @@ const $es = (g) => GraphSerializer.toDotEdgeStatements(g)
 
 QUnit.module('graph-transformations')
 
+QUnit.test( "ancestor graphs preserve node attributes", function( assert ){
+	const g = $p( 'dag{ x1 [label="Parent", role=background] e1 [eps=.3] x1 -> e1 -> child }' )
+	const ancestorGraph = GraphTransformer.ancestorGraph( g, [g.getVertex("e1")] )
+
+	assert.strictEqual( GraphSerializer.toDot( ancestorGraph ),
+		'dag {\ne1 [eps=".3"]\nx1 [label="Parent",role="background"]\nx1 -> e1\n}\n' )
+	assert.notStrictEqual( ancestorGraph.getVertex("e1").attributes, g.getVertex("e1").attributes )
+} )
+
 QUnit.test( "graph transformations", function( assert ) {
 	assert.equal(
 		$es(GraphTransformer.lineDigraph(
