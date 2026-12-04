@@ -56,7 +56,14 @@ var GraphTransformer = {
 		var gn = new Graph(), i
 		
 		for( i = 0 ; i < vertex_array.length ; i++ ){
-			gn.addVertex( new Graph.Vertex( vertex_array[i] ) )
+			const vertex = vertex_array[i]
+			const copy = gn.addVertex( new Graph.Vertex( vertex ) )
+			if( vertex.label !== undefined ){
+				copy.label = vertex.label
+			}
+			if( vertex.attributes ){
+				copy.attributes = Object.assign( {}, vertex.attributes )
+			}
 		}
 		
 		var other_vertex_ids = _.pluck(vertex_array,"id")
