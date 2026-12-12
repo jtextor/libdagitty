@@ -26,6 +26,20 @@ const sep_2_str = (ss) => {
 
 QUnit.module('adjustment-dags')
 
+QUnit.test( "single-door adjustment excludes descendants of directly affected outcomes", function( assert ) {
+	var g = $p("dag { Z [exposure]; Y [outcome]; C [adjusted]; D [adjusted]; C -> Z; C -> Y; Z -> Y -> D -> E }")
+	assert.true( GraphAnalyzer.isAdjustmentSetDirectEffect( g, ["C"] ) )
+	assert.false( GraphAnalyzer.isAdjustmentSetDirectEffect( g ) )
+	assert.false( GraphAnalyzer.isAdjustmentSetDirectEffect( g, ["C", "D"] ) )
+	assert.false( GraphAnalyzer.isAdjustmentSetDirectEffect( g, [g.getVertex("C"), g.getVertex("E")] ) )
+
+	g = $p("dag { Z [exposure]; Y [outcome]; C -> Z; C -> Y; Z -> M -> Y -> D }")
+	assert.true( GraphAnalyzer.isAdjustmentSetDirectEffect( g, ["C", "M", "D"] ) )
+
+	g = $p("dag { Z [exposure]; Y [outcome]; W [outcome]; Z -> Y; W -> D }")
+	assert.true( GraphAnalyzer.isAdjustmentSetDirectEffect( g, ["D"] ) )
+})
+
 QUnit.test( "adjustment in DAGs", function( assert ) {
 
 	assert.equal(

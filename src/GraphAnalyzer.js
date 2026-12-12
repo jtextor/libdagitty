@@ -201,9 +201,15 @@ const GraphAnalyzer = {
 		if( Z == null ){
 			Z = g.getAdjustedNodes()
 		} else {
+			Z = _.map( Z, g.getVertex, g )
+		}
+		// The single-door criterion excludes descendants of outcomes reached by a direct edge.
+		var directTargets = _.intersection( g.getTargets(), g.childrenOf( g.getSources() ) )
+		if( _.intersection( Z, g.descendantsOf( g.childrenOf( directTargets ) ) ).length > 0 ){
+			return false
 		}
 		var gbd = GraphTransformer.indirectGraph(g)
-		return !this.dConnected( gbd, gbd.getSources(), gbd.getTargets(), _.map( Z, Graph.getVertex, gbd ) )
+		return !this.dConnected( gbd, gbd.getSources(), gbd.getTargets(), _.map( Z, gbd.getVertex, gbd ) )
 	},
 
 	isAdjustmentSetCausalOddsRatio : function( g, Z, S ){
