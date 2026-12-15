@@ -62,3 +62,20 @@ QUnit.test( "instrumental variables", function( assert ) {
 	})(), ""  )
 });
 
+QUnit.test( "conditional instruments exclude forbidden nodes", function( assert ) {
+	var g = $p( "dag { a [exposure] e [outcome] a -> b -> e a -> d b -> c -> d }" )
+	assert.equal( iv_2_str( GraphAnalyzer.conditionalInstruments( g ) ), "" )
+
+	var withInstrument = $p( "dag { z -> a -> b -> e a -> d b -> c -> d }" )
+	assert.equal( iv_2_str( GraphAnalyzer.conditionalInstruments(
+		withInstrument, withInstrument.getVertex("a"), withInstrument.getVertex("e")
+	) ), "z" )
+
+	var withMediator = $p( "dag { z -> a -> b -> e z -> b }" )
+	assert.equal( iv_2_str( GraphAnalyzer.conditionalInstruments(
+		withMediator, withMediator.getVertex("a"), withMediator.getVertex("e")
+	) ), "" )
+
+	var offPath = $p( "dag { a [exposure] e [outcome] a -> b -> e a -> z }" )
+	assert.equal( iv_2_str( GraphAnalyzer.conditionalInstruments( offPath ) ), "z" )
+})
