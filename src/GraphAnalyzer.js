@@ -872,14 +872,14 @@ const GraphAnalyzer = {
 		g = GraphTransformer.canonicalDag( g ).g
 		x = g.getVertex(x)
 		y = g.getVertex(y)
-		var vv = _.difference( g.getVertices(), [x,y] )
+		var forbidden = GraphAnalyzer.dpcp( g, [x], [y] )
+		var vv = _.difference( g.getVertices(), [x,y], forbidden )
 		var i, r = [], W
 		var g_bd = GraphTransformer.backDoorGraph( 
 			g, [x], [y] )
-		/* make sure that mediators are not conditioned on */
-		var mediators = GraphAnalyzer.intermediates( g )
-		for( i = 0 ; i < mediators.length ; i ++ ){
-			g_bd.addLatentNode( g_bd.getVertex( mediators[i].id ) )
+		/* Keep forbidden vertices out of the conditioning set as well. */
+		for( i = 0 ; i < forbidden.length ; i ++ ){
+			g_bd.addLatentNode( g_bd.getVertex( forbidden[i].id ) )
 		}
 		var de_y = g_bd.descendantsOf( [g_bd.getVertex(y)] )
 		for( i = 0 ; i < vv.length ; i ++ ){
