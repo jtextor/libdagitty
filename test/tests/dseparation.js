@@ -1,11 +1,29 @@
 
-const {Graph,GraphAnalyzer} = require("../../src/index.js")
+const {Graph,GraphAnalyzer,GraphSerializer} = require("../../src/index.js")
 const TestGraphs = require("../test-graphs.js")
 
 
 const $p = (s) => new Graph(s)
 
 QUnit.module('dseparation')
+QUnit.test( "listed paths use the endpoints for each pair", function( assert ) {
+	const g = $p("dag { x1 [exposure] x2 [exposure] y1 [outcome] y2 [outcome] x1 -> m -> x2 -> y1 -> n -> y2 }")
+	const paths = GraphAnalyzer.listPaths( g, true, 4 )
+	assert.deepEqual( paths.map(p => GraphSerializer.pathToDot(p)), [
+		"x1 -> m -> x2 -> y1", "x1 -> m -> x2 -> y1 -> n -> y2",
+		"x2 -> y1", "x2 -> y1 -> n -> y2"
+	] )
+	assert.deepEqual( paths.map(p => p.getSources().map(v => v.id)), [
+		["x1"], ["x1"], ["x2"], ["x2"]
+	] )
+	assert.deepEqual( paths.map(p => p.getTargets().map(v => v.id)), [
+		["y1"], ["y2"], ["y1"], ["y2"]
+	] )
+	const [explicit] = GraphAnalyzer.listPaths( g, true, 1,
+		[g.getVertex("x2")], [g.getVertex("y2")] )
+	assert.equal( GraphSerializer.pathToDot(explicit), "x2 -> y1 -> n -> y2" )
+} )
+
 QUnit.test( "dseparation", function( assert ) {
 	assert.equal((function(){
 		var g = $p( "digraph G { x <-> m -> y }" )

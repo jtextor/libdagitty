@@ -555,7 +555,7 @@ const GraphAnalyzer = {
 	/** 
 	    Find all simple paths between X (default exposure) and Y (default outcome) in the
         given graph. Returns results as an array of graphs, each on the same node set as
-        the original graph.
+        the original graph with the path's endpoints as its source and target.
 	 */ 
 	listPaths: function( g, directed, limit, X, Y ){
 		var r=[], gr, visited
@@ -610,7 +610,9 @@ const GraphAnalyzer = {
 		}
 
 		_.each( X, function(u){
+			gr.removeAllSources().addSource(u)
 			_.each( Y, function(v){
+				gr.removeAllTargets().addTarget(v)
 				try{
 					visited[u.id]=1
 					listPathsRec( u, v )
